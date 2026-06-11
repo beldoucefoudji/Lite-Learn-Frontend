@@ -1,0 +1,133 @@
+<div class="auth-page">
+  <header class="auth-site-header">
+    <a routerLink="/" class="brand">Lite-Learn</a>
+    <nav aria-label="Authentication navigation">
+      <a routerLink="/">Home</a>
+      <a routerLink="/courses">Courses</a>
+    </nav>
+    <div class="header-actions">
+      <span>Already have an account?</span>
+      <a routerLink="/login" class="header-button secondary-header-button">Log In</a>
+    </div>
+  </header>
+
+  <main class="auth-stage signup-stage">
+    <section class="auth-visual-shell signup-visual-shell">
+      <div class="auth-photo" role="img" aria-label="Learner working in a bright modern workspace"></div>
+      <div class="shape shape-top" aria-hidden="true"></div>
+      <div class="shape shape-bottom" aria-hidden="true"></div>
+
+      <section class="auth-card signup-card" aria-labelledby="signup-title">
+        <div class="auth-title">
+          <span class="auth-symbol user-symbol" aria-hidden="true"></span>
+          <h1 id="signup-title">{{ t('AUTH.SIGNUP_TITLE') }}</h1>
+          <p>Create your account and begin building new skills.</p>
+        </div>
+
+        <form class="auth-form signup-form" (ngSubmit)="onSignup()" #signupForm="ngForm">
+          <div *ngIf="errorMessage" class="error-banner" role="alert">
+            <span class="alert-icon" aria-hidden="true">!</span>
+            <span>{{ errorMessage }}</span>
+          </div>
+
+          <div class="form-group">
+            <label for="username">Username</label>
+            <div class="input-shell">
+              <span class="input-icon user-icon" aria-hidden="true"></span>
+              <input
+                type="text"
+                id="username"
+                name="username"
+                [(ngModel)]="signupData.username"
+                required
+                autocomplete="username"
+                placeholder="Choose a username"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="email">{{ t('AUTH.EMAIL') }}</label>
+            <div class="input-shell">
+              <span class="input-icon mail-icon" aria-hidden="true"></span>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                [(ngModel)]="signupData.email"
+                required
+                autocomplete="email"
+                placeholder="you@example.com"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">{{ t('AUTH.PASSWORD') }}</label>
+            <div class="input-shell">
+              <span class="input-icon lock-icon" aria-hidden="true"></span>
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                id="password"
+                name="password"
+                [(ngModel)]="signupData.password"
+                required
+                minlength="8"
+                autocomplete="new-password"
+                placeholder="At least 8 characters"
+              />
+              <button
+                type="button"
+                class="visibility-button"
+                (click)="showPassword = !showPassword"
+                [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+                [attr.aria-pressed]="showPassword"
+                [attr.title]="showPassword ? 'Hide password' : 'Show password'">
+                {{ showPassword ? 'Hide' : 'Show' }}
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">Confirm password</label>
+            <div class="input-shell">
+              <span class="input-icon lock-icon" aria-hidden="true"></span>
+              <input
+                [type]="showConfirmPassword ? 'text' : 'password'"
+                id="confirmPassword"
+                name="confirmPassword"
+                [(ngModel)]="signupData.confirmPassword"
+                required
+                autocomplete="new-password"
+                placeholder="Repeat your password"
+              />
+              <button
+                type="button"
+                class="visibility-button"
+                (click)="showConfirmPassword = !showConfirmPassword"
+                [attr.aria-label]="showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'"
+                [attr.aria-pressed]="showConfirmPassword"
+                [attr.title]="showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'">
+                {{ showConfirmPassword ? 'Hide' : 'Show' }}
+              </button>
+            </div>
+          </div>
+
+          <p class="terms-note">
+            By creating an account, you agree to the Terms of Service and Privacy Policy.
+          </p>
+
+          <button type="submit" class="primary-button" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Creating account...' : t('AUTH.SIGNUP_BTN') }}
+          </button>
+        </form>
+
+        <p class="auth-switch">
+          {{ t('AUTH.HAVE_ACCOUNT') }}
+          <a routerLink="/login">{{ t('AUTH.LOGIN_BTN') }}</a>
+        </p>
+      </section>
+    </section>
+  </main>
+</div>
+<app-footer></app-footer>

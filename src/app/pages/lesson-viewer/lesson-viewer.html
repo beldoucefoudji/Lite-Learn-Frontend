@@ -1,0 +1,138 @@
+<app-navbar></app-navbar>
+
+<div class="explorer-layout-wrapper" *ngIf="currentCourse">
+  <button
+    type="button"
+    class="sidebar-backdrop"
+    [class.visible]="isSidebarOpen"
+    (click)="closeSidebar()"
+    aria-label="Close course content">
+  </button>
+
+  <aside
+    id="course-sidebar"
+    class="catalog-sidebar"
+    [class.open]="isSidebarOpen">
+    <div class="sidebar-header-box">
+      <div class="sidebar-title-row">
+        <span class="menu-label">{{ t('LESSON.CONTENT') }}</span>
+        <button
+          type="button"
+          class="sidebar-close"
+          (click)="closeSidebar()"
+          aria-label="Close course content">
+          &times;
+        </button>
+      </div>
+      <a [routerLink]="['/courses', currentCourse.slug]" class="catalog-home-link">
+        <span aria-hidden="true">&larr;</span> {{ t('LESSON.RETURN') }}
+      </a>
+    </div>
+
+    <div class="sidebar-scroll-content">
+      <div class="sidebar-group">
+        <span class="group-title">{{ currentCourse.title | uppercase }}</span>
+
+        <div class="course-progress" *ngIf="enrollment">
+          <div>
+            <span>Course progress</span>
+            <strong>{{ courseProgress }}%</strong>
+          </div>
+          <div class="progress-track">
+            <i [style.width.%]="courseProgress"></i>
+          </div>
+        </div>
+
+        <a
+          *ngFor="let lesson of currentCourse.lessons"
+          [routerLink]="['/courses', currentCourse.slug, 'lessons', lesson.slug]"
+          routerLinkActive="active"
+          (click)="closeSidebar()"
+          class="sidebar-item">
+          <span class="lesson-status" [class.completed]="isLessonComplete(lesson.id)">
+            <span *ngIf="isLessonComplete(lesson.id)" aria-label="Completed">&#10003;</span>
+            <span *ngIf="!isLessonComplete(lesson.id)">{{ lesson.order }}</span>
+          </span>
+          {{ lesson.title }}
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="explorer-main-content">
+    <div class="lesson-body-container" *ngIf="currentLesson; else missingLesson">
+      <button
+        type="button"
+        class="sidebar-toggle"
+        (click)="toggleSidebar()"
+        [attr.aria-expanded]="isSidebarOpen"
+        aria-controls="course-sidebar">
+        <span aria-hidden="true">&#9776;</span>
+        Course content
+      </button>
+
+      <span class="lesson-meta-badge">
+        {{ t('LESSON.MODULE') }} {{ currentLesson.order }} of {{ currentCourse.lessons?.length }}
+      </span>
+      <h1 class="lesson-main-title">{{ currentLesson.title }}</h1>
+      <hr class="lesson-divider">
+
+      <div class="lesson-markdown-content">
+        <div class="lesson-video-wrapper" *ngIf="currentLesson.safeVideoUrl || directVideoUrl">
+          <iframe
+            *ngIf="currentLesson.safeVideoUrl"
+            [src]="currentLesson.safeVideoUrl"
+            title="Lesson video"
+            loading="eager"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+          </iframe>
+          <video
+            *ngIf="directVideoUrl"
+            [src]="directVideoUrl"
+            controls
+            playsinline
+            preload="metadata">
+            Your browser does not support HTML5 video.
+          </video>
+        </div>
+
+        <p class="lesson-text-body">{{ currentLesson.content }}</p>
+      </div>
+
+      <div class="lesson-action-footer">
+        <div class="progress-feedback">
+          <span class="success-message" *ngIf="progressMessage">{{ progressMessage }}</span>
+          <span class="error-message" *ngIf="progressError">{{ progressError }}</span>
+          <span *ngIf="!enrollment && !progressError">
+            Enroll in the course to save lesson progress.
+          </span>
+        </div>
+
+        <button class="btn-try-it" (click)="completeCurrentLesson()" [disabled]="isCompleting">
+          <ng-container *ngIf="isCompleting">Saving...</ng-container>
+          <ng-container *ngIf="!isCompleting && isCurrentLessonComplete && !isLastLesson">
+            Continue to next lesson
+          </ng-container>
+          <ng-container *ngIf="!isCompleting && !isCurrentLessonComplete && !isLastLesson">
+            Complete lesson &amp; continue
+          </ng-container>
+          <ng-container *ngIf="!isCompleting && !isCurrentLessonComplete && isLastLesson">
+            Complete course
+          </ng-container>
+          <ng-container *ngIf="!isCompleting && isCurrentLessonComplete && isLastLesson">
+            Course completed
+          </ng-container>
+        </button>
+      </div>
+    </div>
+
+    <ng-template #missingLesson>
+      <div class="missing-lesson">
+        <h3>No lesson selected or content is empty.</h3>
+      </div>
+    </ng-template>
+  </main>
+</div>
+<app-footer></app-footer>

@@ -1,0 +1,126 @@
+<app-navbar></app-navbar>
+
+<main class="admin-page">
+  <header class="admin-heading">
+    <div>
+      <span>Administration</span>
+      <h1>Platform control center</h1>
+      <p>Manage access, curriculum, and learning content.</p>
+    </div>
+    <div class="admin-metrics">
+      <article><strong>{{ users.length }}</strong><span>Users</span></article>
+      <article><strong>{{ courses.length }}</strong><span>Courses</span></article>
+      <article><strong>{{ lessons.length }}</strong><span>Lessons</span></article>
+    </div>
+  </header>
+
+  <div *ngIf="message" class="notice success">{{ message }}</div>
+  <div *ngIf="errorMessage" class="notice error">{{ errorMessage }}</div>
+
+  <nav class="admin-tabs" aria-label="Administration sections">
+    <button [class.active]="activeTab === 'users'" (click)="setTab('users')">Users</button>
+    <button [class.active]="activeTab === 'courses'" (click)="setTab('courses')">Courses</button>
+    <button [class.active]="activeTab === 'lessons'" (click)="setTab('lessons')">Lessons</button>
+  </nav>
+
+  <div class="loading" *ngIf="isLoading">Loading administration data...</div>
+
+  <section class="admin-workspace" *ngIf="!isLoading && activeTab === 'users'">
+    <form class="admin-form" (ngSubmit)="saveUser()">
+      <div class="form-heading">
+        <h2>{{ editingUserId ? 'Edit user' : 'Add user' }}</h2>
+        <button *ngIf="editingUserId" type="button" (click)="resetUserForm()">Cancel</button>
+      </div>
+      <label>Username<input name="username" [(ngModel)]="userForm.username" required /></label>
+      <label>Email<input name="email" type="email" [(ngModel)]="userForm.email" required /></label>
+      <div class="two-column">
+        <label>First name<input name="firstName" [(ngModel)]="userForm.first_name" /></label>
+        <label>Last name<input name="lastName" [(ngModel)]="userForm.last_name" /></label>
+      </div>
+      <label>
+        {{ editingUserId ? 'New password (optional)' : 'Password' }}
+        <input name="password" type="password" [(ngModel)]="userForm.password" [required]="!editingUserId" minlength="8" />
+      </label>
+      <label class="check-row"><input name="staff" type="checkbox" [(ngModel)]="userForm.is_staff" /> Administrator access</label>
+      <button class="primary" type="submit" [disabled]="isSaving">{{ editingUserId ? 'Save user' : 'Create user' }}</button>
+    </form>
+
+    <div class="data-panel">
+      <div class="panel-title"><h2>Users</h2><span>{{ users.length }} accounts</span></div>
+      <div class="responsive-table">
+        <table>
+          <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Courses</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let user of users">
+              <td><strong>{{ user.username }}</strong><span>{{ user.email || 'No email' }}</span></td>
+              <td><span class="badge" [class.admin]="user.is_staff">{{ user.is_staff ? 'Admin' : 'Student' }}</span></td>
+              <td><span class="status" [class.blocked]="!user.is_active">{{ user.is_active ? 'Active' : 'Blocked' }}</span></td>
+              <td>{{ user.enrollment_count }}</td>
+              <td class="actions">
+                <button type="button" (click)="editUser(user)">Edit</button>
+                <button type="button" (click)="toggleUserStatus(user)">{{ user.is_active ? 'Block' : 'Unblock' }}</button>
+                <button type="button" class="danger" (click)="deleteUser(user)">Delete</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="admin-workspace" *ngIf="!isLoading && activeTab === 'courses'">
+    <form class="admin-form" (ngSubmit)="saveCourse()">
+      <div class="form-heading">
+        <h2>{{ editingCourseId ? 'Edit course' : 'Add course' }}</h2>
+        <button *ngIf="editingCourseId" type="button" (click)="resetCourseForm()">Cancel</button>
+      </div>
+      <label>Title<input name="title" [(ngModel)]="courseForm.title" required /></label>
+      <label>Slug<input name="slug" [(ngModel)]="courseForm.slug" required placeholder="course-name" /></label>
+      <label>Category<select name="category" [(ngModel)]="courseForm.category"><option value="web_dev">Web Development</option><option value="programming">Programming</option></select></label>
+      <label>Thumbnail URL<input name="thumbnail" [(ngModel)]="courseForm.thumbnail_url" /></label>
+      <label>Description<textarea name="description" rows="5" [(ngModel)]="courseForm.description" required></textarea></label>
+      <button class="primary" type="submit" [disabled]="isSaving">{{ editingCourseId ? 'Save course' : 'Create course' }}</button>
+    </form>
+
+    <div class="data-panel card-list">
+      <div class="panel-title"><h2>Courses</h2><span>{{ courses.length }} courses</span></div>
+      <article *ngFor="let course of courses">
+        <div><strong>{{ course.title }}</strong><span>{{ course.slug }} · {{ course.lesson_count }} lessons</span></div>
+        <div class="actions">
+          <button type="button" (click)="editCourse(course)">Edit</button>
+          <button type="button" class="danger" (click)="deleteCourse(course)">Delete</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="admin-workspace" *ngIf="!isLoading && activeTab === 'lessons'">
+    <form class="admin-form" (ngSubmit)="saveLesson()">
+      <div class="form-heading">
+        <h2>{{ editingLessonId ? 'Edit lesson' : 'Add lesson' }}</h2>
+        <button *ngIf="editingLessonId" type="button" (click)="resetLessonForm()">Cancel</button>
+      </div>
+      <label>Course<select name="course" [(ngModel)]="lessonForm.course" required><option [ngValue]="0" disabled>Select a course</option><option *ngFor="let course of courses" [ngValue]="course.id">{{ course.title }}</option></select></label>
+      <label>Title<input name="lessonTitle" [(ngModel)]="lessonForm.title" required /></label>
+      <div class="two-column">
+        <label>Slug<input name="lessonSlug" [(ngModel)]="lessonForm.slug" required /></label>
+        <label>Order<input name="order" type="number" min="1" [(ngModel)]="lessonForm.order" required /></label>
+      </div>
+      <label>YouTube/embed URL<input name="video" [(ngModel)]="lessonForm.video_url" /></label>
+      <label>Content<textarea name="content" rows="7" [(ngModel)]="lessonForm.content" required></textarea></label>
+      <button class="primary" type="submit" [disabled]="isSaving">{{ editingLessonId ? 'Save lesson' : 'Create lesson' }}</button>
+    </form>
+
+    <div class="data-panel card-list">
+      <div class="panel-title"><h2>Lessons</h2><span>{{ lessons.length }} lessons</span></div>
+      <article *ngFor="let lesson of lessons">
+        <div><strong>{{ lesson.order }}. {{ lesson.title }}</strong><span>{{ lesson.course_title }}</span></div>
+        <div class="actions">
+          <button type="button" (click)="editLesson(lesson)">Edit</button>
+          <button type="button" class="danger" (click)="deleteLesson(lesson)">Delete</button>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+<app-footer></app-footer>

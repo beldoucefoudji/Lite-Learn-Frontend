@@ -1,0 +1,48 @@
+<nav class="navbar">
+  <div class="nav-container">
+    <button
+      type="button"
+      class="menu-toggle"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="isMenuOpen"
+      aria-controls="primary-navigation"
+      aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+
+    <a routerLink="/" class="logo" (click)="closeMenu()">Lite-Learn</a>
+
+    <div id="primary-navigation" class="nav-panel" [class.open]="isMenuOpen">
+      <div class="nav-main">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="closeMenu()">{{ t('NAV.HOME') }}</a>
+        <a routerLink="/courses" routerLinkActive="active" (click)="closeMenu()">{{ t('NAV.COURSES') }}</a>
+        <a *ngIf="isLoggedIn" routerLink="/my-courses" routerLinkActive="active" class="dashboard-link" (click)="closeMenu()">{{ t('NAV.MY_COURSES') }}</a>
+        <a *ngIf="isLoggedIn" routerLink="/try-it" routerLinkActive="active" (click)="closeMenu()">{{ t('NAV.TRY_IT') }}</a>
+        <a *ngIf="isAdmin" routerLink="/admin" routerLinkActive="active" class="admin-link" (click)="closeMenu()">Admin</a>
+        <a *ngIf="isLoggedIn" routerLink="/my-profile" routerLinkActive="active" (click)="closeMenu()">{{ t('NAV.PROFILE') }}</a>
+      </div>
+
+      <div class="nav-actions">
+        <button
+          type="button"
+          class="theme-toggle"
+          (click)="toggleTheme()"
+          [attr.aria-label]="themeService.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+          [attr.title]="themeService.theme === 'dark' ? 'Light mode' : 'Dark mode'">
+          <span aria-hidden="true">{{ themeService.theme === 'dark' ? '☀' : '☾' }}</span>
+          <span class="theme-label">{{ themeService.theme === 'dark' ? 'Light' : 'Dark' }}</span>
+        </button>
+
+        <div class="lang-switcher">
+          <button [class.active]="langService.currentLang() === 'en'" (click)="changeLang('en')">EN</button>
+          <span class="lang-divider">|</span>
+          <button [class.active]="langService.currentLang() === 'fr'" (click)="changeLang('fr')">FR</button>
+        </div>
+
+        <a *ngIf="!isLoggedIn" routerLink="/login" class="login-link" (click)="closeMenu()">{{ t('NAV.LOGIN') }}</a>
+        <a *ngIf="!isLoggedIn" routerLink="/signup" class="signup-link" (click)="closeMenu()">{{ t('NAV.SIGNUP') }}</a>
+        <button *ngIf="isLoggedIn" class="logout-btn" (click)="logout()">{{ t('NAV.LOGOUT') }}</button>
+      </div>
+    </div>
+  </div>
+</nav>

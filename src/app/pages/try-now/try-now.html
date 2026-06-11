@@ -1,0 +1,56 @@
+<app-navbar></app-navbar>
+
+<div class="try-now-shell">
+  <section class="try-now-hero">
+    <div class="hero-copy">
+      <span class="eyebrow">{{ t('TRY_IT.TITLE') }}</span>
+      <h1>{{ t('TRY_IT.SUBTITLE') }}</h1>
+      <p>{{ t('TRY_IT.DESC') }}</p>
+      <div class="hero-actions">
+        <a routerLink="/courses" class="btn btn-secondary">Back to Courses</a>
+        <a routerLink="/signup" class="btn btn-primary">Create Account</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="code-summary-card">
+        <h3>What You Can Do</h3>
+        <ul>
+          <li>Change the HTML structure</li>
+          <li>Style it with CSS</li>
+          <li>Run JavaScript in your browser</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="editor-grid">
+    <div class="panel">
+      <div class="panel-header">
+        <span>HTML</span>
+      </div>
+      <textarea [(ngModel)]="htmlContent" placeholder="Enter HTML here..."></textarea>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <span>CSS</span>
+      </div>
+      <textarea [(ngModel)]="cssContent" placeholder="Enter CSS here..."></textarea>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <span>JavaScript</span>
+      </div>
+      <textarea [(ngModel)]="jsContent" placeholder="Enter JS here..."></textarea>
+    </div>
+    <div class="panel panel-preview">
+      <div class="panel-header preview-header">
+        <span>Live Preview</span>
+        <button class="btn-run" (click)="runCode()">
+          <span class="run-icon">▶</span> {{ t('TRY_IT.RUN') }}
+        </button>
+      </div>
+      <iframe [srcdoc]="liveSandboxHtml" sandbox="allow-scripts allow-same-origin"></iframe>
+    </div>
+  </section>
+</div>
+<app-footer></app-footer>

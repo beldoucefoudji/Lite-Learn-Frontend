@@ -1,0 +1,154 @@
+<app-navbar></app-navbar>
+
+<div class="course-landing-container">
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-spinner">
+    <div class="spinner"></div>
+    <p>Loading course...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage && !isLoading" class="error-state">
+    <div class="error-card">
+      <i class="error-icon">⚠️</i>
+      <p class="error-text">{{ errorMessage }}</p>
+      <button class="btn btn-secondary" routerLink="/courses">Back to Catalog</button>
+    </div>
+  </div>
+
+  <!-- Success State -->
+  <div *ngIf="successMessage && !isLoading" class="success-toast">
+    <p class="success-text">✅ {{ successMessage }}</p>
+  </div>
+
+  <!-- Course Content -->
+  <div *ngIf="course && !isLoading" class="course-content">
+    <!-- Hero Section -->
+    <div class="hero-section">
+      <div class="hero-background-mesh"></div>
+      <img 
+        *ngIf="course.thumbnail_url" 
+        [src]="course.thumbnail_url" 
+        alt="Course thumbnail"
+        class="hero-image"
+      />
+      <div class="hero-overlay"></div>
+      
+      <div class="hero-content">
+        <nav class="breadcrumb">
+          <a routerLink="/courses">{{ t('NAV.COURSES') }}</a>
+          <span class="separator">/</span>
+          <span class="current">{{ course.category }}</span>
+        </nav>
+
+        <h1 class="course-title">{{ course.title }}</h1>
+        <p class="course-description">{{ course.description }}</p>
+        
+        <div class="course-quick-stats">
+          <div class="stat-badge">
+            <span class="icon">📚</span>
+            <span class="label">{{ course.lessons?.length || 0 }} {{ t('COURSE.LESSONS') }}</span>
+          </div>
+          <div class="stat-badge">
+            <span class="icon">🏷️</span>
+            <span class="label">{{ course.category | titlecase }}</span>
+          </div>
+          <div class="stat-badge" *ngIf="course.quizzes">
+            <span class="icon">🧠</span>
+            <span class="label">{{ course.quizzes.length }} {{ t('COURSE.QUIZZES') }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Layout Grid -->
+    <div class="content-layout">
+      <!-- Left Column: Syllabus -->
+      <div class="main-column">
+        <section class="syllabus-section">
+          <div class="section-header">
+            <h2>{{ t('COURSE.SYLLABUS') }}</h2>
+            <p class="section-subtitle">{{ t('COURSE.SUBTITLE') }}</p>
+          </div>
+
+          <div class="lesson-list">
+            <!-- Free Preview Lesson (Lesson 1) -->
+            <div *ngIf="getFirstLesson() as firstLesson" class="lesson-row preview-enabled">
+              <div class="lesson-number">01</div>
+              <div class="lesson-info">
+                <div class="lesson-top">
+                  <h3 class="lesson-name">{{ firstLesson.title }}</h3>
+                  <span class="badge badge-free">{{ t('COURSE.FREE_PREVIEW') }}</span>
+                </div>
+                <p class="lesson-summary">{{ firstLesson.content | slice:0:120 }}...</p>
+                <button class="btn-text" (click)="onPreviewClick()">
+                  {{ t('COURSE.WATCH_PREVIEW') }} <span class="arrow">→</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Locked Lessons -->
+            <div *ngFor="let lesson of getLockedLessons(); let i = index" class="lesson-row locked">
+              <div class="lesson-number">{{ (i + 2).toString().padStart(2, '0') }}</div>
+              <div class="lesson-info">
+                <div class="lesson-top">
+                  <h3 class="lesson-name">{{ lesson.title }}</h3>
+                </div>
+                <p class="lesson-summary">{{ lesson.content | slice:0:120 }}...</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Sidebar Action Card -->
+      <aside class="sidebar-column">
+        <div class="action-card sticky-card">
+          <!-- Not Logged In State -->
+          <div *ngIf="!isLoggedIn" class="card-inner">
+            <div class="price-tag">{{ t('COURSE.SIGN_IN_ACCESS') }}</div>
+            <p class="card-description">Create an account to start your learning journey and track progress.</p>
+            <div class="card-actions">
+              <button class="btn btn-primary btn-full" (click)="onLoginClick()">{{ t('NAV.LOGIN') }}</button>
+              <button class="btn btn-secondary btn-full" (click)="onSignupClick()">{{ t('COURSE.JOIN_FREE') }}</button>
+            </div>
+          </div>
+
+          <!-- Logged In, Not Enrolled State -->
+          <div *ngIf="isLoggedIn && !userEnrollment" class="card-inner">
+            <div class="price-tag">{{ t('COURSE.READY_START') }}</div>
+            <p class="card-description">Enroll now to get full access to all lessons, quizzes, and code exercises.</p>
+            <div class="card-actions">
+              <button class="btn btn-action btn-full" (click)="onEnrollClick()">
+                🚀 {{ t('COURSE.ENROLL') }}
+              </button>
+            </div>
+            <ul class="feature-list">
+              <li>Full access to all lessons</li>
+              <li>Interactive quizzes</li>
+              <li>Certificate of completion</li>
+              <li>Lifetime access</li>
+            </ul>
+          </div>
+
+          <!-- Logged In & Enrolled State -->
+          <div *ngIf="isLoggedIn && userEnrollment" class="card-inner">
+            <div class="price-tag">{{ t('COURSE.WELCOME_BACK') }}</div>
+            <div class="progress-container">
+              <div class="progress-bar">
+                <div class="progress-fill" [style.width.%]="userEnrollment.progress_percentage"></div>
+              </div>
+              <span class="progress-label">{{ userEnrollment.progress_percentage }}% {{ t('COURSE.COMPLETE') }}</span>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-success btn-full" (click)="onGoToLearningClick()">
+                📚 {{ t('COURSE.RESUME') }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+<app-footer></app-footer>

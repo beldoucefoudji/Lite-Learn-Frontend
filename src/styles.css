@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+:root {
+	--primary: #7c3aed; /* deep purple */
+	--accent: #d946ef;  /* magenta */
+	--muted: #64748b;
+	--bg-start: #f8f0fc;
+	--bg-end: #eef6ff;
+	--card-bg: #ffffff;
+	--text-main: #0f172a;
+	--text-muted: #475569;
+	--success: #10b981;
+	--danger: #ef4444;
+	color-scheme: dark;
+}
+
+:root[data-theme="dark"] {
+	--bg-start: #100d13;
+	--bg-end: #19131e;
+	--card-bg: #211a25;
+	--text-main: #f4eef7;
+	--text-muted: #b7aebe;
+	color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+	color-scheme: light;
+}
+
+html, body {
+	height: 100%;
+	max-width: 100%;
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+	overflow-x: hidden;
+	font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+	background: linear-gradient(180deg, var(--bg-start), var(--bg-end));
+	color: var(--text-main);
+}
+
+*, *:before, *:after { box-sizing: inherit; }
+
+img, video, iframe {
+	max-width: 100%;
+}
+
+button, input, select, textarea {
+	font: inherit;
+}
+
+/* Utility: center container */
+.container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }

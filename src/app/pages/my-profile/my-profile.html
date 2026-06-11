@@ -1,0 +1,219 @@
+<app-navbar></app-navbar>
+
+<main class="profile-page" *ngIf="!isLoading && profile; else loading">
+  <section class="profile-shell">
+    <aside class="profile-sidebar">
+      <div class="identity">
+        <img *ngIf="avatarPreviewUrl || profile.profile?.avatar_url; else initialsAvatar" [src]="avatarPreviewUrl || profile.profile?.avatar_url" [alt]="fullName + ' profile picture'" />
+        <ng-template #initialsAvatar><div class="avatar">{{ initials }}</div></ng-template>
+        <h1>{{ fullName }}</h1>
+        <p>{{ '@' + profile.username }}</p>
+        <span class="role-badge">{{ profile.profile?.role || 'student' | titlecase }}</span>
+      </div>
+
+      <nav aria-label="Profile sections">
+        <button [class.active]="activeTab === 'account'" (click)="setTab('account')">Account</button>
+        <button [class.active]="activeTab === 'learning'" (click)="setTab('learning')">Learning Overview</button>
+        <button [class.active]="activeTab === 'achievements'" (click)="setTab('achievements')">Achievements</button>
+        <button [class.active]="activeTab === 'preferences'" (click)="setTab('preferences')">Preferences</button>
+      </nav>
+    </aside>
+
+    <section class="profile-content">
+      <div *ngIf="message" class="notice success">{{ message }}</div>
+      <div *ngIf="errorMessage" class="notice error">{{ errorMessage }}</div>
+
+      <ng-container *ngIf="activeTab === 'account'">
+        <header><span>Account & Personal Information</span><h2>Public profile</h2></header>
+        <div class="panel form-panel">
+          <div class="profile-fields">
+            <div class="editable-field">
+              <label>Username</label>
+              <div *ngIf="editingField !== 'username'; else editUsername" class="field-value">
+                <span>{{ profile.username }}</span>
+                <button type="button" class="edit-button" (click)="editField('username')" aria-label="Edit username">&#9998;</button>
+              </div>
+              <ng-template #editUsername>
+                <div class="field-editor">
+                  <input [(ngModel)]="profile.username" autocomplete="username" />
+                  <button type="button" class="cancel-edit" (click)="cancelFieldEdit()">Cancel</button>
+                </div>
+              </ng-template>
+            </div>
+
+            <div class="editable-field">
+              <label>First name</label>
+              <div *ngIf="editingField !== 'first_name'; else editFirstName" class="field-value">
+                <span>{{ profile.first_name || 'Not provided' }}</span>
+                <button type="button" class="edit-button" (click)="editField('first_name')" aria-label="Edit first name">&#9998;</button>
+              </div>
+              <ng-template #editFirstName>
+                <div class="field-editor">
+                  <input [(ngModel)]="profile.first_name" autocomplete="given-name" />
+                  <button type="button" class="cancel-edit" (click)="cancelFieldEdit()">Cancel</button>
+                </div>
+              </ng-template>
+            </div>
+
+            <div class="editable-field">
+              <label>Last name</label>
+              <div *ngIf="editingField !== 'last_name'; else editLastName" class="field-value">
+                <span>{{ profile.last_name || 'Not provided' }}</span>
+                <button type="button" class="edit-button" (click)="editField('last_name')" aria-label="Edit last name">&#9998;</button>
+              </div>
+              <ng-template #editLastName>
+                <div class="field-editor">
+                  <input [(ngModel)]="profile.last_name" autocomplete="family-name" />
+                  <button type="button" class="cancel-edit" (click)="cancelFieldEdit()">Cancel</button>
+                </div>
+              </ng-template>
+            </div>
+
+            <div class="editable-field">
+              <label>Email address</label>
+              <div *ngIf="editingField !== 'email'; else editEmail" class="field-value">
+                <span>{{ profile.email || 'Not provided' }}</span>
+                <button type="button" class="edit-button" (click)="editField('email')" aria-label="Edit email address">&#9998;</button>
+              </div>
+              <ng-template #editEmail>
+                <div class="field-editor">
+                  <input type="email" [(ngModel)]="profile.email" autocomplete="email" />
+                  <button type="button" class="cancel-edit" (click)="cancelFieldEdit()">Cancel</button>
+                </div>
+              </ng-template>
+            </div>
+          </div>
+          <div class="photo-field">
+            <div class="photo-preview">
+              <img *ngIf="avatarPreviewUrl || profile.profile?.avatar_url; else formInitialsAvatar" [src]="avatarPreviewUrl || profile.profile?.avatar_url" [alt]="fullName + ' profile picture'" />
+              <ng-template #formInitialsAvatar><div class="avatar">{{ initials }}</div></ng-template>
+            </div>
+            <div class="photo-actions">
+              <strong>Profile picture</strong>
+              <span>JPG, PNG, WEBP or GIF. Maximum 5 MB.</span>
+              <div>
+                <label class="upload-button" [class.disabled]="isUploadingAvatar">
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" (change)="selectProfilePicture($event)" [disabled]="isUploadingAvatar" />
+                  {{ isUploadingAvatar ? 'Uploading...' : 'Choose photo' }}
+                </label>
+                <button *ngIf="profile.profile?.avatar_url" type="button" class="remove-photo" (click)="removeProfilePicture()" [disabled]="isUploadingAvatar">Remove</button>
+              </div>
+            </div>
+          </div>
+          <div class="editable-field bio-field">
+            <label>Brief bio</label>
+            <div *ngIf="editingField !== 'bio'; else editBio" class="field-value">
+              <span>{{ profile.profile?.bio || 'Tell other learners a little about yourself.' }}</span>
+              <button type="button" class="edit-button" (click)="editField('bio')" aria-label="Edit brief bio">&#9998;</button>
+            </div>
+            <ng-template #editBio>
+              <div class="field-editor bio-editor">
+                <textarea rows="4" maxlength="280" [(ngModel)]="profile.profile!.bio"></textarea>
+                <button type="button" class="cancel-edit" (click)="cancelFieldEdit()">Cancel</button>
+              </div>
+            </ng-template>
+          </div>
+          <button class="primary" (click)="saveProfile()" [disabled]="isSaving">Save profile</button>
+        </div>
+
+        <div class="panel credentials">
+          <div><h3>Credentials</h3><p>Manage your password and linked accounts.</p></div>
+          <div class="linked-row"><span>GitHub account</span><strong>{{ profile.linked_accounts?.github ? 'Linked' : 'Not linked' }}</strong></div>
+          <div class="two-column">
+            <label>
+              Current password
+              <span class="password-control">
+                <input
+                  [type]="showCurrentPassword ? 'text' : 'password'"
+                  [(ngModel)]="currentPassword"
+                  autocomplete="current-password"
+                />
+                <button
+                  type="button"
+                  class="password-visibility"
+                  (click)="toggleCurrentPasswordVisibility()"
+                  [attr.aria-label]="showCurrentPassword ? 'Hide current password' : 'Show current password'"
+                  [attr.aria-pressed]="showCurrentPassword">
+                  {{ showCurrentPassword ? 'Hide' : 'Show' }}
+                </button>
+              </span>
+            </label>
+            <label>New password<input type="password" [(ngModel)]="newPassword" /></label>
+          </div>
+          <button class="secondary" (click)="changePassword()">Update password</button>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="activeTab === 'learning'">
+        <header><span>Academic Dashboard</span><h2>Your learning overview</h2></header>
+        <div class="metrics">
+          <article><strong>{{ profile.total_courses }}</strong><span>Enrolled courses</span></article>
+          <article><strong>{{ profile.learning_hours || 0 }}h</strong><span>Learning time</span></article>
+          <article><strong>{{ profile.day_streak || 0 }}</strong><span>Day streak</span></article>
+          <article><strong>{{ profile.progress_percentage }}%</strong><span>Overall progress</span></article>
+        </div>
+        <div class="panel">
+          <h3>Active courses</h3>
+          <div class="course-row" *ngFor="let item of enrollments">
+            <div><strong>{{ item.course.title }}</strong><span>{{ item.current_topic_title }}</span></div>
+            <div class="progress-track"><i [style.width.%]="item.progress_percentage"></i></div>
+            <b>{{ item.progress_percentage }}%</b>
+          </div>
+          <p class="empty" *ngIf="!enrollments.length">You have not enrolled in a course yet.</p>
+        </div>
+        <div class="panel">
+          <h3>Skill matrix</h3>
+          <div class="skill-list">
+            <span *ngFor="let skill of profile.skills">{{ skill }}</span>
+            <span *ngIf="!profile.skills?.length">Complete lessons to unlock skill areas.</span>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="activeTab === 'achievements'">
+        <header><span>Achievements & Credentials</span><h2>What you have earned</h2></header>
+        <div class="metrics">
+          <article><strong>{{ profile.completed_courses || 0 }}</strong><span>Certificates</span></article>
+          <article><strong>{{ profile.points_earned || 0 }}</strong><span>Learning points</span></article>
+          <article><strong>{{ profile.completed_lessons }}</strong><span>Lessons completed</span></article>
+        </div>
+        <div class="panel">
+          <h3>Certificates</h3>
+          <div class="certificate" *ngFor="let item of completedEnrollments">
+            <div><strong>{{ item.course.title }}</strong><span>Course completed</span></div>
+            <button class="secondary" (click)="downloadCertificate(item)">Download PDF</button>
+            <a [href]="'https://www.linkedin.com/sharing/share-offsite/?url=' + currentUrl" target="_blank">Add to LinkedIn</a>
+          </div>
+          <p class="empty" *ngIf="!completedEnrollments.length">Complete a course to unlock its certificate.</p>
+        </div>
+        <div class="badge-grid">
+          <article><span>01</span><strong>First Steps</strong><p>Started your learning journey.</p></article>
+          <article><span>7D</span><strong>Consistency</strong><p>Build a seven-day study streak.</p></article>
+          <article><span>100</span><strong>Perfect Score</strong><p>Earn full marks on a quiz.</p></article>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="activeTab === 'preferences'">
+        <header><span>Preferences & Settings</span><h2>Shape your experience</h2></header>
+        <div class="panel settings-list">
+          <h3>Notifications</h3>
+          <label><span>Email notifications<small>Receive important account and learning updates.</small></span><input type="checkbox" [(ngModel)]="profile.profile!.email_notifications" /></label>
+          <label><span>Push notifications<small>Allow browser reminders and alerts.</small></span><input type="checkbox" [(ngModel)]="profile.profile!.push_notifications" /></label>
+          <label><span>Course announcements<small>Updates from instructors and course teams.</small></span><input type="checkbox" [(ngModel)]="profile.profile!.course_announcements" /></label>
+          <label><span>Deadline reminders<small>Upcoming deadlines and live sessions.</small></span><input type="checkbox" [(ngModel)]="profile.profile!.deadline_reminders" /></label>
+          <label><span>Forum replies<small>Replies to discussions you follow.</small></span><input type="checkbox" [(ngModel)]="profile.profile!.forum_replies" /></label>
+        </div>
+        <div class="panel form-panel">
+          <h3>Interface & playback</h3>
+          <label>Theme<select [(ngModel)]="profile.profile!.theme"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select></label>
+          <label>Caption language<select [(ngModel)]="profile.profile!.caption_language"><option>English</option><option>French</option><option>Spanish</option></select></label>
+          <label class="inline-toggle"><span>Autoplay next lesson</span><input type="checkbox" [(ngModel)]="profile.profile!.autoplay_next_lesson" /></label>
+          <button class="primary" (click)="saveProfile()" [disabled]="isSaving">Save preferences</button>
+        </div>
+      </ng-container>
+    </section>
+  </section>
+</main>
+
+<ng-template #loading><div class="loading">Loading your profile...</div></ng-template>
+<app-footer></app-footer>

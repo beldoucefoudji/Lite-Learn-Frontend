@@ -1,0 +1,187 @@
+<main class="welcome-page">
+  <app-navbar></app-navbar>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <h1>{{ t('HOME.HERO_TITLE') }}</h1>
+        <p>
+          {{ t('HOME.HERO_SUBTITLE') }}
+        </p>
+
+        <form class="hero-search" (submit)="searchCourses($event)">
+          <span class="search-icon" aria-hidden="true"></span>
+          <label class="sr-only" for="course-search">{{ t('HOME.SEARCH_PLACEHOLDER') }}</label>
+          <input
+            id="course-search"
+            name="course-search"
+            type="search"
+            [placeholder]="t('HOME.SEARCH_PLACEHOLDER')"
+          />
+          <button type="submit">{{ t('HOME.SEARCH_BTN') }}</button>
+        </form>
+
+        <div class="hero-badges">
+          <span><i class="badge-icon check-icon" aria-hidden="true"></i>Industry Verified</span>
+          <span><i class="badge-icon clock-icon" aria-hidden="true"></i>Lifetime Access</span>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-label="Code editor preview">
+        <div class="code-panel">
+          <div class="code-header">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="file-name">main.js</span>
+          </div>
+          <pre><code ngNonBindable><span class="code-blue">async function</span> fetchLearningProgress(userId) &#123;
+  <span class="code-muted">// Initialize developer journey</span>
+  <span class="code-blue">const</span> status = <span class="code-blue">await</span> api.getUserStats(userId);
+
+  <span class="code-pink">if</span> (status.isReady) &#123;
+    <span class="code-pink">return</span> &#123;
+      level: <span class="code-green">'Master'</span>,
+      skills: [<span class="code-green">'React'</span>, <span class="code-green">'Rust'</span>, <span class="code-green">'AI'</span>]
+    &#125;;
+  &#125;
+&#125;</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-row" aria-label="Platform statistics">
+    <div>
+      <strong>150+</strong>
+      <span>Technical Courses</span>
+    </div>
+    <div>
+      <strong>2M+</strong>
+      <span>Active Students</span>
+    </div>
+    <div>
+      <strong>98%</strong>
+      <span>Student Satisfaction</span>
+    </div>
+  </section>
+
+  <section class="section learning-paths">
+    <div class="section-heading">
+      <h2>Curated Learning Paths</h2>
+      <p>
+        Master complex technologies through structured, industry-aligned
+        curriculums designed by world-class engineers.
+      </p>
+    </div>
+
+    <div class="path-grid">
+      <article class="path-card">
+        <div class="feature-icon code-icon" aria-hidden="true">&lt;&gt;</div>
+        <h3>Web Development</h3>
+        <p>
+          From HTML/CSS basics to advanced full-stack architectures with React,
+          Node.js and GraphQL.
+        </p>
+        <a routerLink="/courses">Explore Modules <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="path-card">
+        <div class="feature-icon chart-icon" aria-hidden="true">
+          <i></i><i></i><i></i>
+        </div>
+        <h3>Data Science</h3>
+        <p>
+          Master Python, R, and machine learning models to extract insights from
+          massive datasets.
+        </p>
+        <a routerLink="/courses">Explore Modules <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="path-card">
+        <div class="feature-icon shield-icon" aria-hidden="true"></div>
+        <h3>Cyber Security</h3>
+        <p>
+          Learn ethical hacking, network defense, and cryptography to protect
+          digital infrastructure.
+        </p>
+        <a routerLink="/courses">Explore Modules <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+  </section>
+
+  <section id="why-us" class="section why-learn">
+    <div class="section-heading">
+      <h2>Why learn with us?</h2>
+    </div>
+    <div class="why-grid">
+      <article>
+        <div class="outline-icon bolt-icon" aria-hidden="true">&#9889;</div>
+        <h3>Efficiency</h3>
+        <p>
+          Optimized learning paths that cut through the noise and focus on what
+          industry demands right now.
+        </p>
+      </article>
+      <article>
+        <div class="outline-icon certificate-icon" aria-hidden="true"></div>
+        <h3>Certification</h3>
+        <p>
+          Earn digital credentials recognized by top tech companies globally
+          and verifiable on LinkedIn.
+        </p>
+      </article>
+      <article>
+        <div class="outline-icon speed-icon" aria-hidden="true"></div>
+        <h3>Speed</h3>
+        <p>
+          Accelerate your career transition with intensive, high-density
+          modules that respect your time.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section id="sandbox" class="section sandbox-section">
+    <div class="sandbox-visual">
+      <img
+        src="/images/coding-workstation.png"
+        alt="Dual-monitor coding workstation showing a dark code editor"
+      />
+      <blockquote>
+        &ldquo;The live sandbox allowed me to build real features while learning the
+        theory. Best experience ever!&rdquo;
+        <cite>&mdash; Foudji Beldouce, Frontend Engineer</cite>
+      </blockquote>
+    </div>
+
+    <div class="sandbox-copy">
+      <span class="eyebrow">Interactive Learning</span>
+      <h2>Live code sandbox</h2>
+      <p>
+        Experiment with HTML, CSS, and JavaScript instantly in the interactive
+        sandbox. No setup required, just open your browser and start building.
+      </p>
+      <div class="ide-feature">
+        <div class="ide-icon" aria-hidden="true">&gt;_</div>
+        <div>
+          <strong>In-browser IDE</strong>
+          <span>A powerful coding environment with IntelliSense and real-time previews.</span>
+        </div>
+      </div>
+      <a routerLink="/try-it" class="primary-button">Launch Sandbox</a>
+    </div>
+  </section>
+
+  <section class="career-cta">
+    <h2>Ready to upgrade your career?</h2>
+    <p>
+      Join thousands of professionals mastering new skills every day. Start
+      your first course for free today.
+    </p>
+    <div class="cta-actions">
+      <a routerLink="/signup" class="light-button">Get Started for Free</a>
+      <a href="mailto:beldoucefoudji@gmail.com" class="outline-button">Contact Us</a>
+    </div>
+  </section>
+
+  <app-footer></app-footer>
+</main>

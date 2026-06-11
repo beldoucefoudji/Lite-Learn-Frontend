@@ -1,0 +1,133 @@
+<app-navbar></app-navbar>
+
+<main class="learning-dashboard">
+  <section class="welcome-band">
+    <div class="welcome-inner">
+      <div class="profile-summary">
+        <div class="profile-photo">
+          <img
+            *ngIf="userProfile?.profile?.avatar_url; else initialsAvatar"
+            [src]="userProfile?.profile?.avatar_url"
+            alt=""
+          />
+          <ng-template #initialsAvatar>
+            <span>{{ userInitials }}</span>
+          </ng-template>
+          <a routerLink="/my-profile" aria-label="Edit profile">✎</a>
+        </div>
+        <div>
+          <h1>{{ t('DASHBOARD.WELCOME') }}, {{ displayName }}!</h1>
+          <p>
+            {{ t('DASHBOARD.STREAK').replace('{{days}}', (userProfile?.day_streak || 0).toString()) }}
+          </p>
+        </div>
+      </div>
+
+      <div class="summary-cards">
+        <article>
+          <strong>{{ inProgressEnrollments.length }}</strong>
+          <span>{{ t('DASHBOARD.IN_PROGRESS') }}</span>
+        </article>
+        <article>
+          <strong>{{ completedEnrollments.length }}</strong>
+          <span>{{ t('DASHBOARD.COMPLETED') }}</span>
+        </article>
+        <article>
+          <strong>{{ badgeCount }}</strong>
+          <span>{{ t('DASHBOARD.BADGES') }}</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="dashboard-content">
+    <section class="course-section">
+      <div class="section-heading">
+        <h2><span class="section-icon">◇</span> {{ t('DASHBOARD.IN_PROGRESS') }}</h2>
+        <a routerLink="/courses">{{ t('DASHBOARD.VIEW_ALL') }} <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="progress-course-grid" *ngIf="inProgressEnrollments.length; else noActiveCourses">
+        <article class="progress-course" *ngFor="let item of inProgressEnrollments; let index = index">
+          <div class="course-image image-{{ (index % 3) + 1 }}">
+            <img
+              [src]="item.course.thumbnail_url || '/images/coding-workstation.png'"
+              [alt]="item.course.title"
+            />
+            <span>{{ courseLevel(index) }}</span>
+          </div>
+          <div class="course-card-body">
+            <h3>{{ item.course.title }}</h3>
+            <div class="progress-label">
+              <span>Progress</span>
+              <b>{{ item.progress_percentage }}%</b>
+            </div>
+            <div class="progress-track">
+              <i [style.width.%]="item.progress_percentage"></i>
+            </div>
+            <button type="button" (click)="resumeCourse(item)">
+              <span aria-hidden="true">▹</span> {{ t('DASHBOARD.RESUME') }}
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <ng-template #noActiveCourses>
+        <div class="empty-state">
+          <h3>No courses in progress</h3>
+          <p>Choose a course from the catalog and begin your next learning track.</p>
+          <a routerLink="/courses">Explore Courses</a>
+        </div>
+      </ng-template>
+    </section>
+
+    <section class="course-section completed-section">
+      <div class="section-heading">
+        <h2><span class="section-icon completed-icon">✿</span> {{ t('DASHBOARD.CERTIFICATES') }}</h2>
+      </div>
+
+      <div class="completed-grid" *ngIf="completedEnrollments.length; else noCompletedCourses">
+        <article *ngFor="let item of completedEnrollments">
+          <div class="completed-top">
+            <span class="award-icon">♙</span>
+            <time>Completed {{ item.last_accessed | date:'MMM dd' }}</time>
+          </div>
+          <h3>{{ item.course.title }}</h3>
+          <p>{{ item.course.description }}</p>
+          <a routerLink="/my-profile" [queryParams]="{ tab: 'achievements' }">
+            ♙ &nbsp; View Certificate
+          </a>
+        </article>
+      </div>
+
+      <ng-template #noCompletedCourses>
+        <div class="empty-state compact">
+          <h3>{{ t('DASHBOARD.CERT_DESC') }}</h3>
+          <p>Complete every lesson in a course to earn a certificate.</p>
+        </div>
+      </ng-template>
+    </section>
+
+    <section class="analytics-strip" aria-label="Learning statistics">
+      <article>
+        <span>{{ t('DASHBOARD.HOURS') }}</span>
+        <strong>{{ userProfile?.learning_hours || 0 }}h</strong>
+      </article>
+      <article>
+        <span>{{ t('DASHBOARD.LESSONS_DONE') }}</span>
+        <strong>{{ userProfile?.completed_lessons || 0 }}</strong>
+      </article>
+      <article>
+        <span>{{ t('DASHBOARD.POINTS') }}</span>
+        <strong>{{ (userProfile?.points_earned || 0) | number }}</strong>
+      </article>
+      <article>
+        <span>Overall Progress</span>
+        <strong>{{ userProfile?.progress_percentage || 0 }}%</strong>
+      </article>
+    </section>
+  </div>
+
+</main>
+
+<app-footer></app-footer>

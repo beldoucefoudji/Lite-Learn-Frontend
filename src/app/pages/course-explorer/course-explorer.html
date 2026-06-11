@@ -1,0 +1,98 @@
+<app-navbar></app-navbar>
+
+<div class="catalog-content">
+  <section class="catalog-intro">
+    <h1>{{ t('CATALOG.TITLE') }}</h1>
+    <p>{{ t('CATALOG.SUBTITLE') }}</p>
+  </section>
+
+  <section class="filter-panel" aria-label="Course filters">
+    <label class="search-field">
+      <span>{{ t('CATALOG.SEARCH') }}</span>
+      <div class="field-control">
+        <i class="search-icon" aria-hidden="true"></i>
+        <input
+          type="search"
+          [(ngModel)]="searchQuery"
+          (input)="filterCourses()"
+          [placeholder]="t('CATALOG.SEARCH')"
+        />
+      </div>
+    </label>
+
+    <label>
+      <span>{{ t('CATALOG.CATEGORY') }}</span>
+      <select [(ngModel)]="selectedCategory" (change)="filterCourses()">
+        <option value="all">{{ t('CATALOG.CATEGORY') }} (All)</option>
+        <option value="web_dev">Development</option>
+        <option value="programming">Engineering</option>
+      </select>
+    </label>
+
+    <label>
+      <span>{{ t('CATALOG.LEVEL') }}</span>
+      <select [(ngModel)]="selectedLevel" (change)="filterCourses()">
+        <option value="all">{{ t('CATALOG.LEVEL') }} (All)</option>
+        <option value="Beginner">Beginner</option>
+        <option value="Intermediate">Intermediate</option>
+        <option value="Advanced">Advanced</option>
+      </select>
+    </label>
+
+    <label>
+      <span>{{ t('CATALOG.DURATION') }}</span>
+      <select [(ngModel)]="selectedDuration" (change)="filterCourses()">
+        <option value="all">{{ t('CATALOG.DURATION') }} (All)</option>
+        <option value="short">Under 5 hours</option>
+        <option value="long">5+ hours</option>
+      </select>
+    </label>
+
+    <button type="button" class="filter-button" (click)="filterCourses()" aria-label="Apply filters">
+      <i></i><i></i><i></i>
+    </button>
+  </section>
+
+  <section class="trending-section">
+    <div class="section-heading">
+      <h2>{{ t('CATALOG.TRENDING') }}</h2>
+      <a routerLink="/courses">{{ t('CATALOG.VIEW_ALL') }} <span aria-hidden="true">→</span></a>
+    </div>
+
+    <div class="course-grid" *ngIf="filteredCourses.length; else emptyCatalog">
+      <article
+        class="course-card"
+        *ngFor="let course of filteredCourses; let index = index"
+        (click)="selectCourse(course)"
+        (keydown.enter)="selectCourse(course)"
+        tabindex="0"
+      >
+        <div class="course-image image-{{ (index % 6) + 1 }}">
+          <img
+            [src]="course.thumbnail_url || '/images/coding-workstation.png'"
+            [alt]="course.title"
+          />
+          <span class="category-pill">{{ courseMeta(course, index).category }}</span>
+        </div>
+
+        <div class="course-body">
+          <div class="course-meta">
+            <span class="rating">☆ {{ courseMeta(course, index).rating }}</span>
+            <span class="level">{{ courseMeta(course, index).level }}</span>
+          </div>
+          <h3>{{ course.title }}</h3>
+          <p>{{ course.description }}</p>
+        </div>
+      </article>
+    </div>
+
+    <ng-template #emptyCatalog>
+      <div class="empty-state">
+        <h3>{{ t('CATALOG.EMPTY') }}</h3>
+        <p>{{ t('CATALOG.EMPTY_DESC') }}</p>
+      </div>
+    </ng-template>
+  </section>
+</div>
+
+<app-footer></app-footer>
