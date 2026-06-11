@@ -40,7 +40,14 @@ export interface AdminLesson {
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
-  private baseUrl = 'http://127.0.0.1:8000/api/admin';
+  
+  private getBaseUrl(): string {
+    const isLocal = typeof window !== 'undefined' && 
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    return isLocal ? 'http://127.0.0.1:8000/api/admin' : 'https://lite-learn-backend.onrender.com/api/admin';
+  }
+
+  private baseUrl = this.getBaseUrl();
 
   constructor(private http: HttpClient) {}
 

@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 export type AppTheme = 'dark' | 'light';
 
@@ -8,9 +9,15 @@ export type AppTheme = 'dark' | 'light';
 export class ThemeService {
   private readonly storageKey = 'lite_learn_theme';
   private currentTheme: AppTheme = 'dark';
+  private isBrowser: boolean;
 
-  constructor() {
-    this.applyStoredTheme();
+  constructor(@Inject(PLATFORM_ID) platformId: Object) {
+    
+    this.isBrowser = isPlatformBrowser(platformId);
+    
+    if (this.isBrowser) {
+      this.applyStoredTheme();
+    }
   }
 
   get theme(): AppTheme {
@@ -18,6 +25,7 @@ export class ThemeService {
   }
 
   applyStoredTheme(): void {
+    if (!this.isBrowser) return;
     const storedTheme = localStorage.getItem(this.storageKey);
     this.setTheme(storedTheme === 'light' ? 'light' : 'dark', false);
   }
@@ -28,10 +36,14 @@ export class ThemeService {
 
   setTheme(theme: AppTheme, persist = true): void {
     this.currentTheme = theme;
-    document.documentElement.dataset['theme'] = theme;
-    document.documentElement.style.colorScheme = theme;
-    if (persist) {
-      localStorage.setItem(this.storageKey, theme);
+    
+    
+    if (this.isBrowser) {
+      document.documentElement.dataset['theme'] = theme;
+      document.documentElement.style.colorScheme = theme;
+      if (persist) {
+        localStorage.setItem(this.storageKey, theme);
+      }
     }
   }
 }

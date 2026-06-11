@@ -37,7 +37,14 @@ export interface SignupResponse {
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl = 'http://127.0.0.1:8000/api';
+  
+  private getApiUrl(): string {
+    const isLocal = typeof window !== 'undefined' && 
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    return isLocal ? 'http://127.0.0.1:8000/api' : 'https://lite-learn-backend.onrender.com/api';
+  }
+
+  private apiUrl = this.getApiUrl();
   private isLoggedInSubject = new BehaviorSubject<boolean>(this.hasToken());
   public isLoggedIn$ = this.isLoggedInSubject.asObservable();
   private currentUserSubject = new BehaviorSubject<AuthUser | null>(
@@ -47,10 +54,6 @@ export class AuthService {
 
   constructor(private http: HttpClient) {}
 
-  /**
-   * Login user with credentials
-   * On success, stores auth_token to localStorage
-   */
   login(credentials: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.apiUrl}/auth/login/`, credentials).pipe(
       tap(response => {
@@ -63,10 +66,6 @@ export class AuthService {
     );
   }
 
-  /**
-   * Sign up new user with username, email, password
-   * On success, may automatically log them in (depending on backend)
-   */
   signup(userData: SignupRequest): Observable<SignupResponse> {
     return this.http.post<SignupResponse>(`${this.apiUrl}/auth/register/`, userData).pipe(
       tap(response => {
@@ -79,9 +78,6 @@ export class AuthService {
     );
   }
 
-  /**
-   * Logout user - clear token and update state
-   */
   logout(): void {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('auth_user');
@@ -89,16 +85,10 @@ export class AuthService {
     this.isLoggedInSubject.next(false);
   }
 
-  /**
-   * Check if user is currently logged in
-   */
   isLoggedIn(): boolean {
     return this.hasToken();
   }
 
-  /**
-   * Get current auth token
-   */
   getToken(): string | null {
     return localStorage.getItem('auth_token');
   }
@@ -117,9 +107,6 @@ export class AuthService {
     return !!this.currentUserSubject.value?.is_staff;
   }
 
-  /**
-   * Helper to check if token exists
-   */
   private hasToken(): boolean {
     return !!localStorage.getItem('auth_token');
   }

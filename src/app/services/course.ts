@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-// Matching your exact Django models fields
 export interface Course {
   id: number;
   title: string;
@@ -18,31 +17,32 @@ export interface Course {
   providedIn: 'root'
 })
 export class CourseService {
-  private apiUrl = 'http://127.0.0.1:8000/api/courses/';
-  
-  // Base API url to hit other endpoints like /api/enrollments/
-  private baseUrl = 'http://127.0.0.1:8000/api';
+
+  private getBaseUrl(): string {
+    const isLocal = typeof window !== 'undefined' && 
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    return isLocal ? 'http://127.0.0.1:8000/api' : 'https://lite-learn-backend.onrender.com/api';
+  }
+
+  private baseUrl = this.getBaseUrl();
+  private apiUrl = `${this.getBaseUrl()}/courses/`;
 
   constructor(private http: HttpClient) {}
 
-  // Fetches real database entries from Django REST Framework
   getCourses(): Observable<Course[]> {
     return this.http.get<Course[]>(this.apiUrl);
   }
 
-  // NEW: Fetch a single course by slug for the course landing view
   getCourseBySlug(slug: string): Observable<Course> {
     return this.http.get<Course>(`${this.apiUrl}${slug}/`);
   }
 
-  // NEW: Enroll a user in a course
   enrollInCourse(courseId: number): Observable<Enrollment> {
     return this.http.post<Enrollment>(`${this.baseUrl}/enrollments/`, {
       course_id: courseId
     });
   }
 
-  // NEW: Mark a lesson as complete and update progress
   markLessonComplete(enrollmentId: number, lessonId: number): Observable<ProgressUpdate> {
     return this.http.post<ProgressUpdate>(`${this.baseUrl}/progress/`, {
       enrollment: enrollmentId,

@@ -1,4 +1,5 @@
-import { Injectable, signal, effect } from '@angular/core';
+import { Injectable, signal, effect, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 export type Language = 'en' | 'fr';
 
@@ -6,7 +7,9 @@ export type Language = 'en' | 'fr';
   providedIn: 'root'
 })
 export class LanguageService {
-  currentLang = signal<Language>((localStorage.getItem('lang') as Language) || 'en');
+  
+  currentLang = signal<Language>('en');
+  private isBrowser: boolean;
 
   private translations: Record<Language, any> = {
     en: {
@@ -189,9 +192,21 @@ export class LanguageService {
     }
   };
 
-  constructor() {
+  constructor(@Inject(PLATFORM_ID) platformId: Object) {
+    this.isBrowser = isPlatformBrowser(platformId);
+
+  
+    if (this.isBrowser) {
+      const storedLang = localStorage.getItem('lang') as Language;
+      if (storedLang === 'en' || storedLang === 'fr') {
+        this.currentLang.set(storedLang);
+      }
+    }
+
     effect(() => {
-      localStorage.setItem('lang', this.currentLang());
+      if (this.isBrowser) {
+        localStorage.setItem('lang', this.currentLang());
+      }
     });
   }
 
